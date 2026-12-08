@@ -1,0 +1,31 @@
+name: Build and Release Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Package Plugin Archive
+        run: |
+          mkdir -p /tmp/pkg/dropship_sandbox
+          cp -r . /tmp/pkg/dropship_sandbox/
+          rm -rf /tmp/pkg/dropship_sandbox/.git /tmp/pkg/dropship_sandbox/.github /tmp/pkg/dropship_sandbox/dist
+          mkdir -p dist
+          (cd /tmp/pkg && zip -r "$GITHUB_WORKSPACE/dist/dropship_sandbox.zip" dropship_sandbox)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/dropship_sandbox.zip
+          generate_release_notes: true
